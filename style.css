@@ -185,3 +185,25 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
 .datebar-quick button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 5px 14px; font-size: 14px; cursor: pointer; }
 .datebar-quick button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
 .reader .sep { text-align: center; color: var(--ui-muted); }
+
+/* Audio */
+.reader .audiobox { font-family: var(--ui-font); font-style: normal; font-weight: 400; font-size: 14px; line-height: 1.4; text-align: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; padding: 12px; color: var(--ui-muted); }
+.audio-play, .audio-import { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 20px;
+  background: var(--accent); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; position: relative; overflow: hidden; }
+.audio-play svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.audio-import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.audio-status { margin-top: 8px; }
+.linkish { border: 0; background: none; color: var(--accent); font-size: 14px; padding: 0; cursor: pointer; text-decoration: underline; }
+body.has-player .view { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+.player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; max-width: 640px; margin: 0 auto;
+  background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -4px 20px rgb(0 0 0 / .15);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); font-family: var(--ui-font); color: var(--ui); }
+.player-title { font-size: 13px; font-weight: 600; text-align: center; color: var(--ui-muted); }
+.player-seek { width: 100%; accent-color: var(--accent); margin: 4px 0; }
+.player-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.player-time, .player-dur { font-size: 12px; color: var(--ui-muted); font-variant-numeric: tabular-nums; min-width: 38px; }
+.player-btn { border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; padding: 8px; cursor: pointer; }
+.player-main { width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 18px; }
+.player-close { position: absolute; right: 8px; top: 4px; border: 0; background: none; color: var(--ui-muted); font-size: 16px; padding: 6px; cursor: pointer; }

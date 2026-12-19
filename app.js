@@ -186,6 +186,10 @@
 
   /* ---------- Views ---------- */
   var PRAYERS = window.PRAYERS || [];
+  // Audio recordings. Without "url" the family imports the file on each device (kept only there).
+  var AUDIO = {
+    utrennie: { title: 'Утренние молитвы', artist: 'еп. Пахомий (Брусков)' }
+  };
   var current = null;
   var cameFromList = false;
 
@@ -254,6 +258,7 @@
     var blocks = day.blocks;
     var t = document.createElement('h1'); t.className = 'title'; t.textContent = p.title; art.appendChild(t);
     if (!p.variants) art.appendChild(dateBar(day));
+    if (AUDIO[p.id] && window.PrayerAudio) { p.audio = AUDIO[p.id]; art.appendChild(PrayerAudio.panel(p)); }
 
     var tocTag = blocks.filter(function (b) { return b[0] === 'h2'; }).length > 2 ? 'h2' : 'h3';
     var heads = blocks.filter(function (b) { return b[0] === tocTag; });
