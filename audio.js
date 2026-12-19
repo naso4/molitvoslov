@@ -1,7 +1,8 @@
 // Аудіо до молитов: відтворення, збереження на пристрої (IndexedDB) для офлайн-прослуховування.
 (function () {
   'use strict';
-  var DB = 'molitvoslov-audio', STORE = 'files', POS_KEY = 'molitvoslov.audiopos';
+  var DB = 'molitvoslov-audio', STORE = 'files', POS_KEY = 'molitvoslov.audiopos', SPEED_KEY = 'molitvoslov.audiospeed';
+  function speed() { return parseFloat(localStorage.getItem(SPEED_KEY)) || 1; }
 
   function db() {
     return new Promise(function (res, rej) {
@@ -41,7 +42,7 @@
   }
   audio.addEventListener('timeupdate', function () { updateBar(); if (Math.floor(audio.currentTime) % 5 === 0) savePos(); });
   audio.addEventListener('pause', function () { savePos(); updateBar(); });
-  audio.addEventListener('play', updateBar);
+  audio.addEventListener('play', function () { audio.playbackRate = speed(); updateBar(); });
   audio.addEventListener('ended', function () { var all = positions(); delete all[currentId]; localStorage.setItem(POS_KEY, JSON.stringify(all)); updateBar(); });
   audio.addEventListener('loadedmetadata', updateBar);
 
@@ -54,6 +55,7 @@
     audio.addEventListener('loadedmetadata', function once() {
       audio.removeEventListener('loadedmetadata', once);
       if (start && start < audio.duration - 2) audio.currentTime = start;
+      audio.playbackRate = speed();
     });
     if ('mediaSession' in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({ title: p.audio.title || p.short || p.title, artist: p.audio.artist || '', album: 'Молитвослов',
@@ -63,12 +65,23 @@
     }
   }
 
+  var saving = {};
+  function saveFromUrl(p) {
+    if (saving[p.id]) return saving[p.id];
+    saving[p.id] = fetch(p.audio.url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (b) { return putBlob(p.id, b); })
+      .then(function () { document.dispatchEvent(new CustomEvent('audio-saved', { detail: p.id })); })
+      .catch(function (e) { delete saving[p.id]; throw e; });
+    return saving[p.id];
+  }
+
   function playFrom(p) {
     return getBlob(p.id).then(function (blob) {
       if (blob) {
         if (currentId !== p.id || !audio.src) { var u = URL.createObjectURL(blob); load(p, u); objectUrl = u; }
       } else if (p.audio.url) {
         load(p, p.audio.url);
+        saveFromUrl(p); // keep a copy for offline listening next time
       } else return;
       showBar(p);
       return audio.play();
@@ -88,6 +101,9 @@
         '<button class="player-btn player-main" data-act="toggle" aria-label="Відтворити">▶</button>' +
         '<button class="player-btn" data-act="fwd" aria-label="Вперед 15 секунд">+15</button>' +
         '<span class="player-dur">0:00</span>' +
+        '<select class="player-speed" aria-label="Швидкість">' +
+        [1, 1.25, 1.5, 1.75, 2].map(function (r) { return '<option value="' + r + '">' + r + '×</option>'; }).join('') +
+        '</select>' +
         '<button class="player-close" data-act="close" aria-label="Закрити">✕</button>' +
         '</div>';
       document.body.appendChild(bar);
@@ -99,6 +115,9 @@
         else if (a === 'fwd') audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 15);
         else if (a === 'close') { audio.pause(); bar.hidden = true; document.body.classList.remove('has-player'); }
       });
+      var sp = bar.querySelector('.player-speed');
+      sp.value = String(speed());
+      sp.addEventListener('change', function () { localStorage.setItem(SPEED_KEY, sp.value); audio.playbackRate = parseFloat(sp.value); });
       var seek = bar.querySelector('.player-seek');
       seek.addEventListener('input', function () { if (audio.duration) audio.currentTime = seek.value / 100 * audio.duration; });
     }
@@ -143,8 +162,7 @@
           var dl = document.createElement('button'); dl.className = 'linkish'; dl.textContent = 'Зберегти для офлайн';
           dl.addEventListener('click', function () {
             dl.disabled = true; dl.textContent = 'Завантаження…';
-            fetch(p.audio.url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
-              .then(function (b) { return putBlob(p.id, b); }).then(render)
+            saveFromUrl(p).then(render)
               .catch(function () { dl.disabled = false; dl.textContent = 'Не вдалося. Спробувати ще раз'; });
           });
           status.appendChild(dl);
@@ -164,6 +182,7 @@
         box.appendChild(status);
       });
     }
+    document.addEventListener('audio-saved', function (e) { if (e.detail === p.id && box.isConnected) render(); });
     render();
     return box;
   }

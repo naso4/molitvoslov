@@ -1,5 +1,5 @@
 // Bump VERSION whenever files change so phones pick up the update.
-var VERSION = 'v4';
+var VERSION = 'v6';
 var CACHE = 'molitvoslov-' + VERSION;
 var FILES = [
   './', 'index.html', 'style.css', 'app.js', 'calendar.js', 'liturgics.js', 'audio.js', 'prayers.js', 'manifest.webmanifest',
@@ -18,6 +18,7 @@ self.addEventListener('activate', function (e) {
 // Network first (so updates arrive when online), cache fallback (works offline).
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
+  if (e.request.headers.has('range') || new URL(e.request.url).pathname.indexOf('/audio/') >= 0) return; // audio is stored by the app itself
   e.respondWith(
     fetch(e.request).then(function (r) {
       if (r.ok && new URL(e.request.url).origin === location.origin) {
