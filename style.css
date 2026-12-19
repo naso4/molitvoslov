@@ -37,6 +37,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, button, a, input, select, label { touch-action: manipulation; } /* no double-tap zoom */
 html, body { margin: 0; background: var(--bg); color: var(--ui); }
 body {
   font-family: var(--ui-font);
@@ -208,4 +209,4 @@ body.has-player .view { padding-bottom: calc(150px + env(safe-area-inset-bottom)
 .player-main { width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 18px; }
 .player-close { position: absolute; right: 8px; top: 4px; border: 0; background: none; color: var(--ui-muted); font-size: 16px; padding: 6px; cursor: pointer; }
 .player-speed { border: 1px solid var(--line); background: var(--bg); color: var(--accent); font: 600 14px var(--ui-font);
-  border-radius: 8px; padding: 5px 6px; width: auto; -webkit-appearance: none; appearance: none; margin-left: 4px; }
+  border-radius: 8px; padding: 4px 6px; width: auto; font-size: 16px; -webkit-appearance: none; appearance: none; margin-left: 4px; }
