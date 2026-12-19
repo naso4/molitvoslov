@@ -189,7 +189,8 @@
   // Audio recordings. Without "url" the family imports the file on each device (kept only there).
   var AUDIO = {
     utrennie: { title: 'Утренние молитвы', artist: 'еп. Пахомий (Брусков)', url: 'audio/utrennie.m4a' },
-    vechernie: { title: 'Вечерние молитвы', artist: 'еп. Пахомий (Брусков)', url: 'audio/vechernie.m4a' }
+    vechernie: { title: 'Вечерние молитвы', artist: 'еп. Пахомий (Брусков)', url: 'audio/vechernie.m4a' },
+    prychastia: { title: 'Последование ко Святому Причащению', artist: 'Sergey B', url: 'audio/prychastia.m4a' }
   };
   var current = null;
   var cameFromList = false;
