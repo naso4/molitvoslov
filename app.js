@@ -26,7 +26,7 @@
     lineHeight: 1.6,
     paraSpacing: 0.8,
     sideMargin: 20,
-    align: 'left',
+    align: 'justify',
     textLight: LIGHT_COLORS[0],
     textDark: DARK_COLORS[0],
     redRubrics: true,
@@ -41,7 +41,11 @@
   var $ = function (s) { return document.querySelector(s); };
 
   function load() {
-    try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); }
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if (!saved.v) { delete saved.align; saved.v = 2; } // new default: justified text
+      return Object.assign({}, DEFAULTS, saved);
+    }
     catch (e) { return Object.assign({}, DEFAULTS); }
   }
   function save() { localStorage.setItem(KEY, JSON.stringify(settings)); }
@@ -272,7 +276,7 @@
         }
       } else {
         el = document.createElement('p');
-        if (type === 'rubric') el.className = 'rubric';
+        if (type === 'rubric') el.className = 'rubric' + (h.replace(/<[^>]+>/g, '').length < 70 ? ' short' : '');
         else if (type === 'sep') el.className = 'sep';
         if (type === 'p' && p.autoInitials && !/^<span class="r">/.test(h)) {
           h = h.replace(/^((?:<em>)?)([^<\s])(\u0301?)/, '$1<span class="r">$2$3</span>');

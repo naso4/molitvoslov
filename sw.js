@@ -1,5 +1,5 @@
 // Bump VERSION whenever files change so phones pick up the update.
-var VERSION = 'v2';
+var VERSION = 'v3';
 var CACHE = 'molitvoslov-' + VERSION;
 var FILES = [
   './', 'index.html', 'style.css', 'app.js', 'calendar.js', 'liturgics.js', 'prayers.js', 'manifest.webmanifest',
