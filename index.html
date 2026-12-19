@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Молитвослов</title>
+  <meta name="description" content="Молитвослов для родини">
+  <meta name="theme-color" content="#f7f2e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Молитвослов">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply theme before first paint to avoid a flash.
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('molitvoslov.settings') || '{}');
+        var t = s.theme || 'auto';
+        if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="bar">
+    <button class="icon-btn" id="backBtn" aria-label="Назад" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 id="barTitle">Молитвослов</h1>
+    <button class="icon-btn" id="settingsBtn" aria-label="Налаштування">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <main id="listView" class="view">
+    <p class="cross" aria-hidden="true">☦</p>
+    <ul id="prayerList" class="prayer-list"></ul>
+  </main>
+
+  <main id="readerView" class="view" hidden>
+    <article id="reader" class="reader"></article>
+  </main>
+
+  <div id="sheetBackdrop" class="backdrop" hidden></div>
+  <section id="settings" class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Налаштування</h2>
+      <button class="text-btn" id="settingsClose">Готово</button>
+    </div>
+    <div class="sheet-body">
+      <div class="preview" id="preview">
+        <span class="r">Ц</span>арю́ Небе́сный, Уте́шителю, Ду́ше и́стины, И́же везде́ сы́й и вся́ исполня́яй, Сокро́вище благи́х и жи́зни Пода́телю, прииди́ и всели́ся в ны́…
+      </div>
+
+      <fieldset class="group">
+        <legend>Молитви від імені</legend>
+        <div class="seg" data-setting="gender">
+          <button data-value="male">Чоловіка</button>
+          <button data-value="female">Жінки</button>
+        </div>
+        <p class="hint">Наприклад: «недосто́йный» / «недосто́йная».</p>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Тема</legend>
+        <div class="seg" data-setting="theme">
+          <button data-value="light">Світла</button>
+          <button data-value="dark">Темна</button>
+          <button data-value="auto">Авто</button>
+        </div>
+        <p class="hint">«Авто» — як на телефоні.</p>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Шрифт</legend>
+        <select data-setting="font" id="fontSelect"></select>
+        <div class="seg" data-setting="fontStyle">
+          <button data-value="normal">Звичайний</button>
+          <button data-value="italic"><i>Курсив</i></button>
+        </div>
+        <div class="seg" data-setting="fontWeight">
+          <button data-value="400">Нежирний</button>
+          <button data-value="700"><b>Жирний</b></button>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Розмір шрифту <output data-out="fontSize"></output></legend>
+        <input type="range" min="14" max="40" step="1" data-setting="fontSize">
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Відстань між рядками <output data-out="lineHeight"></output></legend>
+        <input type="range" min="1.1" max="2.6" step="0.1" data-setting="lineHeight">
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Відстань між абзацами <output data-out="paraSpacing"></output></legend>
+        <input type="range" min="0" max="2" step="0.1" data-setting="paraSpacing">
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Бічні поля <output data-out="sideMargin"></output></legend>
+        <input type="range" min="8" max="64" step="2" data-setting="sideMargin">
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Вирівнювання</legend>
+        <div class="seg" data-setting="align">
+          <button data-value="left">Ліворуч</button>
+          <button data-value="justify">По ширині</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Колір тексту — світла тема</legend>
+        <div class="swatches" data-setting="textLight"></div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Колір тексту — темна тема</legend>
+        <div class="swatches" data-setting="textDark"></div>
+      </fieldset>
+
+      <fieldset class="group">
+        <label class="switch-row">
+          <span>Червоні заголовки та буквиці (кіновар)</span>
+          <input type="checkbox" data-setting="redRubrics">
+        </label>
+        <label class="switch-row">
+          <span>Не вимикати екран під час читання</span>
+          <input type="checkbox" data-setting="keepAwake">
+        </label>
+      </fieldset>
+
+      <button class="reset-btn" id="resetBtn">Скинути налаштування</button>
+      <p class="hint center">Джерело текстів: azbyka.ru</p>
+    </div>
+  </section>
+
+  <script src="prayers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
