@@ -31,6 +31,7 @@
     textDark: DARK_COLORS[0],
     redRubrics: true,
     gender: 'male',
+    calendar: 'old',
     keepAwake: false
   };
 
@@ -122,7 +123,7 @@
   function set(key, value) {
     var old = settings[key];
     settings[key] = value; save(); apply(); syncUI();
-    if (key === 'gender' && old !== value && current) { var y = scrollY; renderPrayer(current); scrollTo(0, y); }
+    if ((key === 'gender' || key === 'calendar') && old !== value && current) { var y = scrollY; renderPrayer(current); scrollTo(0, y); }
   }
 
   function fmt(key, v) {
@@ -199,12 +200,59 @@
     });
   }
 
+  /* ---------- Reading date ---------- */
+  function todayUTC() { var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); }
+  var readDate = new Date(todayUTC());
+  var MONTHS = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+  var WEEKDAYS = ['Неділя','Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота'];
+  function fmtDate(d) { return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function isoDate(d) { return d.toISOString().slice(0, 10); }
+
+  function dateBar(day) {
+    var box = document.createElement('div'); box.className = 'datebar';
+    var row = document.createElement('div'); row.className = 'datebar-row';
+    var prev = document.createElement('button'); prev.className = 'icon-btn'; prev.setAttribute('aria-label', 'Попередній день');
+    prev.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+    var next = document.createElement('button'); next.className = 'icon-btn'; next.setAttribute('aria-label', 'Наступний день');
+    next.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+    var pick = document.createElement('label'); pick.className = 'datepick';
+    var isToday = readDate.getTime() === todayUTC();
+    var isTomorrow = readDate.getTime() === todayUTC() + 86400000;
+    pick.textContent = WEEKDAYS[readDate.getUTCDay()] + ', ' + fmtDate(readDate) + (isToday ? ' (сьогодні)' : isTomorrow ? ' (завтра)' : '');
+    var inp = document.createElement('input'); inp.type = 'date'; inp.value = isoDate(readDate);
+    inp.addEventListener('change', function () { if (inp.value) setReadDate(new Date(inp.value + 'T00:00:00Z')); });
+    pick.appendChild(inp);
+    prev.addEventListener('click', function () { setReadDate(new Date(readDate.getTime() - 86400000)); });
+    next.addEventListener('click', function () { setReadDate(new Date(readDate.getTime() + 86400000)); });
+    row.appendChild(prev); row.appendChild(pick); row.appendChild(next);
+    box.appendChild(row);
+    var info = document.createElement('div'); info.className = 'datebar-info';
+    info.textContent = day.label; if (!day.label) info.hidden = true;
+    box.appendChild(info);
+    var quick = document.createElement('div'); quick.className = 'datebar-quick';
+    [['Сьогодні', 0], ['Завтра', 1]].forEach(function (q) {
+      var b = document.createElement('button'); b.textContent = q[0];
+      b.setAttribute('aria-pressed', readDate.getTime() === todayUTC() + q[1] * 86400000);
+      b.addEventListener('click', function () { setReadDate(new Date(todayUTC() + q[1] * 86400000)); });
+      quick.appendChild(b);
+    });
+    box.appendChild(quick);
+    return box;
+  }
+  function setReadDate(d) {
+    readDate = d;
+    if (current) { var y = scrollY; renderPrayer(current); scrollTo(0, y); }
+  }
+
   function renderPrayer(p) {
     var art = $('#reader'); art.innerHTML = '';
-    var blocks = p.variants[settings.gender] || p.variants.male;
+    var day = Liturgics.resolve(p, settings.gender, readDate, settings.calendar);
+    var blocks = day.blocks;
     var t = document.createElement('h1'); t.className = 'title'; t.textContent = p.title; art.appendChild(t);
+    if (!p.variants) art.appendChild(dateBar(day));
 
-    var heads = blocks.filter(function (b) { return b[0] === 'h2'; });
+    var tocTag = blocks.filter(function (b) { return b[0] === 'h2'; }).length > 2 ? 'h2' : 'h3';
+    var heads = blocks.filter(function (b) { return b[0] === tocTag; });
     if (heads.length > 2) {
       var det = document.createElement('details'); det.className = 'toc';
       var sum = document.createElement('summary'); sum.textContent = 'Зміст'; det.appendChild(sum);
@@ -216,7 +264,7 @@
       var type = b[0], h = b[1], el;
       if (type === 'h2' || type === 'h3') {
         el = document.createElement(type); el.textContent = h;
-        if (type === 'h2' && ol) {
+        if (type === tocTag && ol) {
           el.id = 's' + (++n);
           var li = document.createElement('li'), a = document.createElement('a');
           a.href = '#'; a.textContent = h; a.dataset.target = el.id;
@@ -225,6 +273,10 @@
       } else {
         el = document.createElement('p');
         if (type === 'rubric') el.className = 'rubric';
+        else if (type === 'sep') el.className = 'sep';
+        if (type === 'p' && p.autoInitials && !/^<span class="r">/.test(h)) {
+          h = h.replace(/^((?:<em>)?)([^<\s])(\u0301?)/, '$1<span class="r">$2$3</span>');
+        }
         el.innerHTML = h; // static, trusted text bundled with the app
       }
       art.appendChild(el);

@@ -68,6 +68,15 @@
       </fieldset>
 
       <fieldset class="group">
+        <legend>Церковний календар</legend>
+        <div class="seg" data-setting="calendar">
+          <button data-value="old">Старий (юліанський)</button>
+          <button data-value="new">Новий</button>
+        </div>
+        <p class="hint">Впливає на дати нерухомих свят. Пасха однакова в обох.</p>
+      </fieldset>
+
+      <fieldset class="group">
         <legend>Тема</legend>
         <div class="seg" data-setting="theme">
           <button data-value="light">Світла</button>
@@ -144,6 +153,8 @@
     </div>
   </section>
 
+  <script src="calendar.js"></script>
+  <script src="liturgics.js"></script>
   <script src="prayers.js"></script>
   <script src="app.js"></script>
 </body>

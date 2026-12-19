@@ -1,8 +1,8 @@
 // Bump VERSION whenever files change so phones pick up the update.
-var VERSION = 'v1';
+var VERSION = 'v2';
 var CACHE = 'molitvoslov-' + VERSION;
 var FILES = [
-  './', 'index.html', 'style.css', 'app.js', 'prayers.js', 'manifest.webmanifest',
+  './', 'index.html', 'style.css', 'app.js', 'calendar.js', 'liturgics.js', 'prayers.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/pt-serif-cyrillic-400-normal.woff2', 'fonts/pt-serif-cyrillic-400-italic.woff2',
   'fonts/pt-serif-cyrillic-700-normal.woff2', 'fonts/pt-serif-cyrillic-700-italic.woff2'
