@@ -190,7 +190,8 @@
   var AUDIO = {
     utrennie: { title: 'Утренние молитвы', artist: 'еп. Пахомий (Брусков)', url: 'audio/utrennie.m4a' },
     vechernie: { title: 'Вечерние молитвы', artist: 'еп. Пахомий (Брусков)', url: 'audio/vechernie.m4a' },
-    prychastia: { title: 'Последование ко Святому Причащению', artist: 'Sergey B', url: 'audio/prychastia.m4a' }
+    prychastia: { title: 'Последование ко Святому Причащению', artist: 'Sergey B', url: 'audio/prychastia.m4a' },
+    blagodarstvennye: { title: 'Благодарственные молитвы', artist: '', url: 'audio/blagodarstvennye.m4a' }
   };
   var current = null;
   var cameFromList = false;
