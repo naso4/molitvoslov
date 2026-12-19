@@ -36,8 +36,9 @@
   audio.preload = 'metadata';
   var currentId = null, objectUrl = null, bar = null;
 
+  var switching = false;
   function savePos() {
-    if (!currentId) return;
+    if (!currentId || switching || !audio.src) return;
     var all = positions(); all[currentId] = audio.currentTime; localStorage.setItem(POS_KEY, JSON.stringify(all));
   }
   audio.addEventListener('timeupdate', function () { updateBar(); if (Math.floor(audio.currentTime) % 5 === 0) savePos(); });
@@ -48,14 +49,19 @@
 
   function load(p, src) {
     if (currentId === p.id && audio.src) return;
-    if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+    savePos();                       // remember where the previous recording stopped
+    switching = true;
+    audio.pause();
+    if (objectUrl && objectUrl !== src) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
     currentId = p.id;
     audio.src = src;
-    var start = positions()[p.id] || 0;
+    var start = positions()[p.id] || 0, id = p.id;
     audio.addEventListener('loadedmetadata', function once() {
       audio.removeEventListener('loadedmetadata', once);
+      if (currentId !== id) return;
       if (start && start < audio.duration - 2) audio.currentTime = start;
       audio.playbackRate = speed();
+      switching = false;
     });
     if ('mediaSession' in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({ title: p.audio.title || p.short || p.title, artist: p.audio.artist || '', album: 'Молитвослов',
@@ -79,6 +85,7 @@
     return getBlob(p.id).then(function (blob) {
       if (blob) {
         if (currentId !== p.id || !audio.src) { var u = URL.createObjectURL(blob); load(p, u); objectUrl = u; }
+        else if (audio.src.indexOf('blob:') !== 0) { /* was streaming; keep playing the same track */ }
       } else if (p.audio.url) {
         load(p, p.audio.url);
         saveFromUrl(p); // keep a copy for offline listening next time
