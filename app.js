@@ -340,6 +340,20 @@
   }
   var routedOnce = false;
 
+  /* ---------- "Back to top" button: shown while scrolling up ---------- */
+  var toTop = $('#toTop'), lastY = scrollY, hideTimer;
+  function hideToTop() { toTop.classList.remove('show'); setTimeout(function () { if (!toTop.classList.contains('show')) toTop.hidden = true; }, 250); }
+  addEventListener('scroll', function () {
+    var y = scrollY;
+    if (y < lastY - 2 && y > innerHeight * 0.6) {         // moving up and not already near the top
+      toTop.hidden = false; requestAnimationFrame(function () { toTop.classList.add('show'); });
+    } else if (y > lastY + 2) hideToTop();
+    lastY = y;
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hideToTop, 1500);               // hide shortly after scrolling stops
+  }, { passive: true });
+  toTop.addEventListener('click', function () { hideToTop(); scrollTo({ top: 0, behavior: 'smooth' }); });
+
   /* ---------- Init ---------- */
   buildSettingsUI();
   apply();
