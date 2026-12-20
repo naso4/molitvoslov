@@ -352,7 +352,15 @@
     clearTimeout(hideTimer);
     hideTimer = setTimeout(hideToTop, 1500);               // hide shortly after scrolling stops
   }, { passive: true });
-  toTop.addEventListener('click', function () { hideToTop(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  // iOS swallows the first tap while the page is still gliding, so react on touch start instead of click.
+  var touchedAt = 0;
+  function goTop() { hideToTop(); scrollTo({ top: 0, behavior: 'smooth' }); }
+  toTop.addEventListener('touchstart', function (e) {
+    e.preventDefault(); touchedAt = Date.now();
+    scrollTo(0, scrollY);              // stop the momentum, then glide up
+    requestAnimationFrame(goTop);
+  }, { passive: false });
+  toTop.addEventListener('click', function () { if (Date.now() - touchedAt > 800) goTop(); });
 
   /* ---------- Init ---------- */
   buildSettingsUI();
