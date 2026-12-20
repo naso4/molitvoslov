@@ -23,6 +23,8 @@
         var t = s.theme || 'auto';
         if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
+        var B = { graphite: '#262420', warm: '#2c251d', slate: '#272b31', navy: '#1f2533', deep: '#16140f' };
+        if (t === 'dark') document.documentElement.style.setProperty('--bg', B[s.darkBg || 'graphite'] || B.graphite);
       } catch (e) {}
     })();
   </script>
@@ -134,6 +136,11 @@
       <fieldset class="group">
         <legend>Колір тексту — світла тема</legend>
         <div class="swatches" data-setting="textLight"></div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Фон темної теми</legend>
+        <div class="swatches" data-setting="darkBg"></div>
       </fieldset>
 
       <fieldset class="group">

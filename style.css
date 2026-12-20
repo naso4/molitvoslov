@@ -25,9 +25,9 @@
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #16140f;
-  --surface: #1f1c16;
-  --line: #342f26;
+  --bg: #262420;
+  --surface: #302d28;
+  --line: #45403a;
   --ui: #ece4d4;
   --ui-muted: #9a907e;
   --accent: #e0796b;

@@ -17,6 +17,15 @@
   var LIGHT_COLORS = ['#2b2418', '#000000', '#3a3a3c', '#1d3557', '#4a2c17', '#5b1a12'];
   var DARK_COLORS = ['#e6dcc8', '#ffffff', '#c7c7cc', '#f2d39b', '#bcd4e6', '#ffb4a2'];
 
+  // Dark theme backgrounds: [page, cards/panels, lines]
+  var DARK_BGS = {
+    graphite: ['#262420', '#302d28', '#45403a'],
+    warm:     ['#2c251d', '#372f25', '#4c4134'],
+    slate:    ['#272b31', '#31363d', '#474e57'],
+    navy:     ['#1f2533', '#29303f', '#3d4659'],
+    deep:     ['#16140f', '#1f1c16', '#342f26']
+  };
+
   var DEFAULTS = {
     theme: 'auto',
     font: 'pt',
@@ -29,6 +38,7 @@
     align: 'justify',
     textLight: LIGHT_COLORS[0],
     textDark: DARK_COLORS[0],
+    darkBg: 'graphite',
     redRubrics: true,
     gender: 'male',
     calendar: 'old',
@@ -68,6 +78,10 @@
     s.setProperty('--fweight', settings.fontWeight);
     s.setProperty('--align', settings.align);
     s.setProperty('--text', theme === 'dark' ? settings.textDark : settings.textLight);
+    var dbg = DARK_BGS[settings.darkBg] || DARK_BGS.graphite;
+    ['--bg', '--surface', '--line'].forEach(function (v, i) {
+      if (theme === 'dark') s.setProperty(v, dbg[i]); else s.removeProperty(v);
+    });
     root.classList.toggle('red', !!settings.redRubrics);
     var bg = getComputedStyle(root).getPropertyValue('--bg').trim();
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', bg); });
@@ -85,6 +99,15 @@
     });
     buildSwatches('textLight', LIGHT_COLORS, '#f7f2e8');
     buildSwatches('textDark', DARK_COLORS, '#16140f');
+    var bgBox = document.querySelector('.swatches[data-setting="darkBg"]');
+    Object.keys(DARK_BGS).forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.dataset.value = k; b.style.background = DARK_BGS[k][0];
+      b.style.boxShadow = 'inset 0 0 0 9px ' + DARK_BGS[k][1];
+      b.setAttribute('aria-label', 'Фон ' + k);
+      b.addEventListener('click', function () { set('darkBg', k); });
+      bgBox.appendChild(b);
+    });
 
     document.querySelectorAll('.seg').forEach(function (seg) {
       seg.addEventListener('click', function (e) {
@@ -159,6 +182,7 @@
         b.setAttribute('aria-pressed', on);
       });
       var lab = box.querySelector('label.custom');
+      if (!lab) return;
       lab.setAttribute('aria-pressed', !matched);
       lab.querySelector('input').value = /^#[0-9a-f]{6}$/i.test(v) ? v : '#000000';
       if (!matched) { lab.style.background = v; lab.style.color = 'transparent'; }
